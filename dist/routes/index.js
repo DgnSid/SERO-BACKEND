@@ -1,0 +1,16 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.apiRouter = void 0;
+const express_1 = require("express");
+const auth_routes_1 = require("./auth.routes");
+const data_routes_1 = require("./data.routes");
+const health_routes_1 = require("./health.routes");
+const patient_routes_1 = require("./patient.routes");
+const professional_routes_1 = require("./professional.routes");
+const apiRouter = (0, express_1.Router)();
+exports.apiRouter = apiRouter;
+apiRouter.use("/health", health_routes_1.healthRouter);
+apiRouter.use("/auth", auth_routes_1.authRouter);
+apiRouter.use("/professionals", professional_routes_1.professionalRouter);
+apiRouter.use("/patients", patient_routes_1.patientRouter);
+apiRouter.use("/", data_routes_1.dataRouter);
