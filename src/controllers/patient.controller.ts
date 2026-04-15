@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 
 import { consultationRequestService } from "../services/consultation-request.service";
+import { messageService } from "../services/message.service";
 import { patientProfileService } from "../services/patient-profile.service";
 
 const parseJsonField = <T>(value: unknown, fallback: T): T => {
@@ -111,6 +112,34 @@ class PatientController {
       message: "Demande de consultation envoyée.",
       data: result,
     });
+  }
+
+  async cancelConsultationRequest(req: Request, res: Response) {
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const result = await consultationRequestService.cancelRequest(id, req.authUser!.id);
+    res.status(200).json({ message: "Demande annulée.", data: result });
+  }
+
+  async getConsultationHistory(req: Request, res: Response) {
+    const history = await consultationRequestService.getPatientHistory(req.authUser!.id);
+    res.status(200).json({ message: "Historique récupéré.", data: history });
+  }
+
+  async getMessages(req: Request, res: Response) {
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const messages = await messageService.getMessages(id, req.authUser!.id);
+    res.status(200).json({ message: "Messages récupérés.", data: messages });
+  }
+
+  async sendMessage(req: Request, res: Response) {
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const body = req.body as Record<string, unknown>;
+    if (!body.content || typeof body.content !== "string" || !body.content.trim()) {
+      res.status(400).json({ message: "Contenu du message requis." });
+      return;
+    }
+    const msg = await messageService.sendMessage(id, req.authUser!.id, body.content);
+    res.status(201).json({ message: "Message envoyé.", data: msg });
   }
 }
 

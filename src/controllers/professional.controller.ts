@@ -2,6 +2,7 @@ import type { Express, Request, Response } from "express";
 
 import { authService } from "../services/auth.service";
 import { consultationRequestService } from "../services/consultation-request.service";
+import { messageService } from "../services/message.service";
 import { professionalProfileService } from "../services/professional-profile.service";
 
 class ProfessionalController {
@@ -80,6 +81,52 @@ class ProfessionalController {
       req.authUser!.id,
     );
     res.status(200).json({ message: "Dossier patient récupéré.", data: profile });
+  }
+
+  // ── PDF management ──
+
+  async savePdf(req: Request, res: Response) {
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const files = req.files as Record<string, Express.Multer.File[]>;
+    const file = files?.pdfFile?.[0];
+    if (!file) {
+      res.status(400).json({ message: "Fichier PDF manquant." });
+      return;
+    }
+    const fileName = typeof req.body?.fileName === "string" ? req.body.fileName : "dossier-patient";
+    const record = await consultationRequestService.savePdf(id, req.authUser!.id, fileName, file);
+    res.status(201).json({ message: "PDF sauvegardé.", data: record });
+  }
+
+  async listPdfs(req: Request, res: Response) {
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const pdfs = await consultationRequestService.listPdfs(id, req.authUser!.id);
+    res.status(200).json({ message: "PDFs récupérés.", data: pdfs });
+  }
+
+  async deletePdf(req: Request, res: Response) {
+    const pdfId = Array.isArray(req.params.pdfId) ? req.params.pdfId[0] : req.params.pdfId;
+    await consultationRequestService.deletePdf(pdfId, req.authUser!.id);
+    res.status(200).json({ message: "PDF supprimé." });
+  }
+
+  // ── Chat ──
+
+  async getMessages(req: Request, res: Response) {
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const messages = await messageService.getMessages(id, req.authUser!.id);
+    res.status(200).json({ message: "Messages récupérés.", data: messages });
+  }
+
+  async sendMessage(req: Request, res: Response) {
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const body = req.body as Record<string, unknown>;
+    if (!body.content || typeof body.content !== "string" || !body.content.trim()) {
+      res.status(400).json({ message: "Contenu du message requis." });
+      return;
+    }
+    const msg = await messageService.sendMessage(id, req.authUser!.id, body.content);
+    res.status(201).json({ message: "Message envoyé.", data: msg });
   }
 }
 

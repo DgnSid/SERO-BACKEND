@@ -39,4 +39,24 @@ patientRouter.post(
   asyncHandler((req, res) => patientController.sendConsultationRequest(req, res)),
 );
 
+patientRouter.patch(
+  "/consultation-requests/:id/cancel",
+  asyncHandler((req, res) => patientController.cancelConsultationRequest(req, res)),
+);
+
+patientRouter.get(
+  "/consultation-history",
+  asyncHandler((req, res) => patientController.getConsultationHistory(req, res)),
+);
+
+patientRouter.get(
+  "/consultations/:id/messages",
+  asyncHandler((req, res) => patientController.getMessages(req, res)),
+);
+
+patientRouter.post(
+  "/consultations/:id/messages",
+  asyncHandler((req, res) => patientController.sendMessage(req, res)),
+);
+
 export { patientRouter };

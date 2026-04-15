@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { Router } from "express";
+import multer from "multer";
 
 import { professionalController } from "../controllers/professional.controller";
 import { AppError } from "../lib/app-error";
@@ -100,6 +101,36 @@ professionalRouter.patch(
 professionalRouter.get(
   "/consultations/:id/patient-dossier",
   asyncHandler((req, res) => professionalController.getPatientDossier(req, res)),
+);
+
+// PDF routes
+const pdfUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 * 1024 * 1024 } });
+
+professionalRouter.get(
+  "/consultations/:id/pdfs",
+  asyncHandler((req, res) => professionalController.listPdfs(req, res)),
+);
+
+professionalRouter.post(
+  "/consultations/:id/pdfs",
+  pdfUpload.fields([{ name: "pdfFile", maxCount: 1 }]),
+  asyncHandler((req, res) => professionalController.savePdf(req, res)),
+);
+
+professionalRouter.delete(
+  "/consultations/pdfs/:pdfId",
+  asyncHandler((req, res) => professionalController.deletePdf(req, res)),
+);
+
+// Chat routes
+professionalRouter.get(
+  "/consultations/:id/messages",
+  asyncHandler((req, res) => professionalController.getMessages(req, res)),
+);
+
+professionalRouter.post(
+  "/consultations/:id/messages",
+  asyncHandler((req, res) => professionalController.sendMessage(req, res)),
 );
 
 export { professionalRouter };

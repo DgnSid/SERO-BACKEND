@@ -21,6 +21,9 @@ export const errorHandler = (
   }
 
   if (error instanceof AppError) {
+    if (error.statusCode >= 500) {
+      console.error(`[AppError ${error.statusCode}] ${error.message}`, error.details ?? "");
+    }
     res.status(error.statusCode).json({
       message: error.message,
       details: error.details,
