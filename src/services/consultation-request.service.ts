@@ -373,6 +373,8 @@ class ConsultationRequestService {
       dateOfBirth:             data.date_of_birth,
       address:                 data.address,
       phone:                   data.phone,
+      heightCm:                data.height_cm != null ? Number(data.height_cm) : undefined,
+      weightKg:                data.weight_kg != null ? Number(data.weight_kg) : undefined,
       identityDocumentUrl:     data.identity_document_url,
       emergencyContacts:       data.emergency_contacts ?? [],
       pastIllnesses:           data.past_illnesses,

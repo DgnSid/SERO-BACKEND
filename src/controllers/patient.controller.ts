@@ -35,6 +35,8 @@ class PatientController {
       dateOfBirth: typeof body.dateOfBirth === "string" ? body.dateOfBirth : undefined,
       address: typeof body.address === "string" ? body.address : undefined,
       phone: typeof body.phone === "string" ? body.phone : undefined,
+      heightCm: body.heightCm != null ? Number(body.heightCm) : undefined,
+      weightKg: body.weightKg != null ? Number(body.weightKg) : undefined,
       identityDocumentUrl:
         typeof body.identityDocumentUrl === "string" ? body.identityDocumentUrl : undefined,
       emergencyContacts: parseJsonField(body.emergencyContacts, []),

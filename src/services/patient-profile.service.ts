@@ -38,6 +38,8 @@ export interface PatientProfileData {
   dateOfBirth?: string;
   address?: string;
   phone?: string;
+  heightCm?: number;
+  weightKg?: number;
   identityDocumentUrl?: string;
   emergencyContacts?: EmergencyContact[];
   pastIllnesses?: string;
@@ -137,6 +139,8 @@ class PatientProfileService {
       dateOfBirth: data.date_of_birth ?? undefined,
       address: data.address ?? undefined,
       phone: data.phone ?? undefined,
+      heightCm: data.height_cm != null ? Number(data.height_cm) : undefined,
+      weightKg: data.weight_kg != null ? Number(data.weight_kg) : undefined,
       identityDocumentUrl: data.identity_document_url ?? undefined,
       emergencyContacts: data.emergency_contacts ?? [],
       pastIllnesses: data.past_illnesses ?? undefined,
@@ -190,6 +194,8 @@ class PatientProfileService {
       date_of_birth: fields.dateOfBirth || null,
       address: fields.address ?? null,
       phone: fields.phone ?? null,
+      height_cm: fields.heightCm != null ? fields.heightCm : null,
+      weight_kg: fields.weightKg != null ? fields.weightKg : null,
       identity_document_url: identityDocumentUrl ?? null,
       emergency_contacts: fields.emergencyContacts ?? [],
       past_illnesses: fields.pastIllnesses ?? null,
