@@ -133,4 +133,20 @@ professionalRouter.post(
   asyncHandler((req, res) => professionalController.sendMessage(req, res)),
 );
 
+// Prescription routes
+professionalRouter.get(
+  "/consultations/:id/prescriptions",
+  asyncHandler((req, res) => professionalController.listPrescriptions(req, res)),
+);
+
+professionalRouter.post(
+  "/consultations/:id/prescriptions",
+  asyncHandler((req, res) => professionalController.createPrescription(req, res)),
+);
+
+professionalRouter.delete(
+  "/consultations/prescriptions/:prescriptionId",
+  asyncHandler((req, res) => professionalController.deletePrescription(req, res)),
+);
+
 export { professionalRouter };

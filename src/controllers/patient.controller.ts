@@ -3,6 +3,7 @@ import type { Express, Request, Response } from "express";
 import { consultationRequestService } from "../services/consultation-request.service";
 import { messageService } from "../services/message.service";
 import { patientProfileService } from "../services/patient-profile.service";
+import { prescriptionService } from "../services/prescription.service";
 
 const parseJsonField = <T>(value: unknown, fallback: T): T => {
   if (typeof value === "string") {
@@ -142,6 +143,11 @@ class PatientController {
     }
     const msg = await messageService.sendMessage(id, req.authUser!.id, body.content);
     res.status(201).json({ message: "Message envoyé.", data: msg });
+  }
+
+  async getPrescriptions(req: Request, res: Response) {
+    const prescriptions = await prescriptionService.listForPatient(req.authUser!.id);
+    res.status(200).json({ message: "Ordonnances récupérées.", data: prescriptions });
   }
 }
 

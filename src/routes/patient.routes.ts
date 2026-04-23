@@ -59,4 +59,9 @@ patientRouter.post(
   asyncHandler((req, res) => patientController.sendMessage(req, res)),
 );
 
+patientRouter.get(
+  "/prescriptions",
+  asyncHandler((req, res) => patientController.getPrescriptions(req, res)),
+);
+
 export { patientRouter };

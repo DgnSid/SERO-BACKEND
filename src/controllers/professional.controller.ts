@@ -3,6 +3,7 @@ import type { Express, Request, Response } from "express";
 import { authService } from "../services/auth.service";
 import { consultationRequestService } from "../services/consultation-request.service";
 import { messageService } from "../services/message.service";
+import { prescriptionService } from "../services/prescription.service";
 import { professionalProfileService } from "../services/professional-profile.service";
 
 class ProfessionalController {
@@ -127,6 +128,51 @@ class ProfessionalController {
     }
     const msg = await messageService.sendMessage(id, req.authUser!.id, body.content);
     res.status(201).json({ message: "Message envoyé.", data: msg });
+  }
+
+  // ── Prescriptions ──
+
+  async createPrescription(req: Request, res: Response) {
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const body = req.body as Record<string, unknown>;
+
+    const parseJsonField = <T>(value: unknown, fallback: T): T => {
+      if (typeof value === "string") {
+        try { return JSON.parse(value) as T; } catch { return fallback; }
+      }
+      if (Array.isArray(value)) return value as unknown as T;
+      return fallback;
+    };
+
+    const prescription = await prescriptionService.create({
+      consultationRequestId:    id,
+      professionalId:           req.authUser!.id,
+      patientId:                typeof body.patientId === "string" ? body.patientId : "",
+      patientName:              typeof body.patientName === "string" ? body.patientName : "",
+      patientDob:               typeof body.patientDob === "string" ? body.patientDob : undefined,
+      professionalName:         typeof body.professionalName === "string" ? body.professionalName : "",
+      professionalSpecialty:    typeof body.professionalSpecialty === "string" ? body.professionalSpecialty : "",
+      professionalOrderNumber:  typeof body.professionalOrderNumber === "string" ? body.professionalOrderNumber : "",
+      professionalWorkplace:    typeof body.professionalWorkplace === "string" ? body.professionalWorkplace : "",
+      medications:              parseJsonField(body.medications, []),
+      notes:                    typeof body.notes === "string" ? body.notes : undefined,
+    });
+
+    res.status(201).json({ message: "Ordonnance créée.", data: prescription });
+  }
+
+  async listPrescriptions(req: Request, res: Response) {
+    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const prescriptions = await prescriptionService.list(id, req.authUser!.id);
+    res.status(200).json({ message: "Ordonnances récupérées.", data: prescriptions });
+  }
+
+  async deletePrescription(req: Request, res: Response) {
+    const prescriptionId = Array.isArray(req.params.prescriptionId)
+      ? req.params.prescriptionId[0]
+      : req.params.prescriptionId;
+    await prescriptionService.delete(prescriptionId, req.authUser!.id);
+    res.status(200).json({ message: "Ordonnance supprimée." });
   }
 }
 
